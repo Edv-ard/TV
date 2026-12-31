@@ -62,3 +62,77 @@ https://streams2.sofast.tv/vglive-sk-462904/playlist.m3u8
 http://85.117.61.84/khl/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Спортивный
 https://live-3.otcnet.ru/sportivny/index.m3u8
+
+#EXTINF:-1 group-title="Ճանաչողական",Discovery
+http://217.113.17.129:80/Discovery/index.m3u8
+#EXTINF:-1 group-title="Ճանաչողական",TLC
+http://217.113.17.129:80/Tlc/index.m3u8
+#EXTINF:-1 group-title="Ճանաչողական",Food Network
+http://217.113.17.129:80/Food_network/index.m3u8
+#EXTINF:-1 group-title="Ճանաչողական",viju History
+http://85.117.37.43/vijuhistory/index.m3u8
+#EXTINF:-1 group-title="Ճանաչողական",viju Nature
+http://85.117.37.43/vijunature/index.m3u8
+#EXTINF:-1 group-title="Ճանաչողական",viju Explore
+http://85.117.37.43/vijuexplorer/index.m3u8
+#EXTINF:-1 group-title="Ճանաչողական",Моя Планета
+http://85.117.61.84/planeta/index.m3u8
+#EXTINF:-1 group-title="Ճանաչողական",Охота и рыбалка
+http://85.117.37.43/oxotaribalka/index.m3u8
+
+#EXTINF:-1 group-title="Կինո և Սերիալներ",Amedia Premium
+http://217.113.17.129:80/Amedia_Premium/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",Amedia 1
+http://85.117.61.84/amedia1/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",Amedia 2
+http://85.117.61.84/amedia2/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",viju TV1000
+http://85.117.37.43/vijuTV1000/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",.black
+http://85.117.37.43/black/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",Cinema
+http://85.117.61.84/cinema/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",SHOT TV
+http://178.134.1.158:8081/shottv/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",Мосфильм
+http://85.117.61.84/mosfilm/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",TV XXI
+http://85.117.61.84/tv21/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",НТВ Сериал
+http://217.113.17.129:80/Ntvserial/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",НТВ Хит
+http://217.113.17.129:80/Ntvxit/index.m3u8
+
+#EXTINF:-1 group-title="Ռուսական",Россия 1
+http://217.113.17.129:80/Russia1/index.m3u8
+#EXTINF:-1 group-title="Ռուսական",Россия 24
+http://217.113.17.129:80/Russia24/index.m3u8
+#EXTINF:-1 group-title="Ռուսական",ТНТ
+http://85.117.61.84/tnt/index.m3u8
+#EXTINF:-1 group-title="Ռուսական",ТНТ4
+http://85.117.61.84/tnt4/index.m3u8
+#EXTINF:-1 group-title="Ռուսական",СТС
+http://85.117.61.84/sts/index.m3u8
+#EXTINF:-1 group-title="Ռուսական",Пятница!
+http://85.117.61.84/piatnica/index.m3u8
+#EXTINF:-1 group-title="Ռուսական",РЕН ТВ
+http://178.134.1.158:8081/RENTV/index.m3u8
+#EXTINF:-1 group-title="Ռուսական",НТВ Мир
+http://217.113.17.129:80/Ntvmir/index.m3u8
+#EXTINF:-1 group-title="Ռուսական",Че
+http://217.113.17.129:80/Che/index.m3u8
+#EXTINF:-1 group-title="Ռուսական",Суббота!
+http://217.113.17.129:80/Subota/index.m3u8
+#EXTINF:-1 group-title="Ռուսական",Мир
+http://85.117.37.43/mir/index.m3u8
+
+#EXTINF:-1 group-title="Միջազգային լուրեր",BBC News
+http://85.117.61.84/bbc/index.m3u8
+#EXTINF:-1 group-title="Միջազգային լուրեր",CNN
+http://85.117.37.43/cnn/index.m3u8
+#EXTINF:-1 group-title="Միջազգային լուրեր",Euronews
+http://85.117.37.43/Euronews/index.m3u8
+#EXTINF:-1 group-title="Միջազգային լուրեր",DW
+http://85.117.37.43/dw/index.m3u8
+#EXTINF:-1 group-title="Միջազգային լուրեր",France 24
+http://85.117.37.43/france24/index.m3u8
