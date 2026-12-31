@@ -126,13 +126,6 @@ http://217.113.17.129:80/Subota/index.m3u8
 #EXTINF:-1 group-title="Ռուսական",Мир
 http://85.117.37.43/mir/index.m3u8
 
-#EXTINF:-1 group-title="Միջազգային լուրեր",BBC News
-http://85.117.61.84/bbc/index.m3u8
-#EXTINF:-1 group-title="Միջազգային լուրեր",CNN
-http://85.117.37.43/cnn/index.m3u8
 #EXTINF:-1 group-title="Միջազգային լուրեր",Euronews
 http://85.117.37.43/Euronews/index.m3u8
-#EXTINF:-1 group-title="Միջազգային լուրեր",DW
-http://85.117.37.43/dw/index.m3u8
-#EXTINF:-1 group-title="Միջազգային լուրեր",France 24
-http://85.117.37.43/france24/index.m3u8
+
