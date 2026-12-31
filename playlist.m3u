@@ -34,14 +34,20 @@ http://45.132.87.69:8080/match/index.m3u8
 http://tv.tuva.ru/machtv/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Матч! ТВ (պահեստային 2)
 http://178.134.1.158:8081/matchtv/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Match! Premier (576p)
+http://185.23.80.23:8080/MATCH_PREMIER/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",1TV Sport Geo (2TV)
 https://tv.cdn.xsg.ge/gpb-2tv/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Setanta Sports 2 Geo
-http://178.134.1.158:8081/foodnetwork/index.m3u8
-#EXTINF:-1 group-title="Սպորտ",Setanta Sports 2 Geo (պահեստային)
 http://85.117.61.84/setanta2/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Setanta Sports 2 Geo (պահեստային)
+http://178.134.1.158:8081/foodnetwork/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Setanta Sports 3 Geo
 http://85.117.61.84/setanta3/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Prima Sport 1 (576p)
+http://91.235.165.117:8001/play/a07x/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Prima Sport 2 (576p)
+http://91.235.165.117:8001/play/a07y/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Sport TV (1080p)
 http://media1.skifnet.by/sporttv/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",CANAL+ Sport (CZ)
@@ -54,12 +60,30 @@ https://95cedebd.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW
 http://90.163.85.113:8093/stream/26/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Inter TV (Italy) (1080p)
 https://d3k8wzt41aflvx.cloudfront.net/INTERTV/Live.m3u8
+#EXTINF:-1 group-title="Սպորտ",Eurovision Sport (1080p)
+https://amg26268-amg26268c34-amgplt0018.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg26268-amg26268c34-amgplt0018/playlist.m3u8
 #EXTINF:-1 group-title="Սպորտ",Eurosport 1 Pol
 http://85.117.37.43/eurosport1/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Eurosport 2 Pol
 http://111.88.7.92:8000/play/a01i/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Eurosport 1 Russia (1080p)
+https://s7.iptv-24.net/1439/playlist.m3u8
+#EXTINF:-1 group-title="Սպորտ",Eurosport 2 Russia (1080p)
+https://s7.iptv-24.net/1452/playlist.m3u8
+#EXTINF:-1 group-title="Սպորտ",Eurosport 4K Czechia
+http://88.212.15.50/live/esp_4k_atk/playlist.m3u8
+#EXTINF:-1 group-title="Սպորտ",M4 Sport (1080p)
+http://88.212.7.14/live/uatlmvixrr/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Match! Boets (576p)
+http://31.148.48.15/Match_Boec/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",MMA-TV.com (1080p)
 https://streams2.sofast.tv/vglive-sk-462904/playlist.m3u8
+#EXTINF:-1 group-title="Սպորտ",Bellator MMA
+https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8
+#EXTINF:-1 group-title="Սպորտ",PFL MMA (720p)
+https://jmp2.uk/plu-64f6180130ab3300083d896b.m3u8
+#EXTINF:-1 group-title="Սպորտ",Persiana Fight
+https://fighthls.persiana.live/hls/stream.m3u8
 #EXTINF:-1 group-title="Սպորտ",КХЛ
 http://85.117.61.84/khl/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Спортивный
