@@ -23,6 +23,8 @@ http://www.yerkirmedia.am/yerkirmedia/live.m3u8
 http://livestream.usatv.com/hls/master-iNEWARM.m3u8
 #EXTINF:-1 group-title="Հայկական",USArmenia TV
 http://livestream.usatv.com/hls/master-iUSATVLIVENET.m3u8
+#EXTINF:-1 group-title="Հայկական",AABC TV
+https://streamer1.connectto.com/AABC_WEB_1201/index.m3u8
 #EXTINF:-1 group-title="Հայկական",ARTN TV
 https://streamer1.connectto.com/ARTN_mobile/index.m3u8
 
