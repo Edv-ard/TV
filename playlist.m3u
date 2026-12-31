@@ -32,19 +32,33 @@ http://45.132.87.69:8080/match/index.m3u8
 http://tv.tuva.ru/machtv/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Матч! ТВ (պահեստային 2)
 http://178.134.1.158:8081/matchtv/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",1TV Sport Geo (2TV)
+https://tv.cdn.xsg.ge/gpb-2tv/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Setanta Sports 2 Geo
 http://178.134.1.158:8081/foodnetwork/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Setanta Sports 2 Geo (պահեստային)
 http://85.117.61.84/setanta2/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Setanta Sports 3 Geo
 http://85.117.61.84/setanta3/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Sport TV (1080p)
+http://media1.skifnet.by/sporttv/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",CANAL+ Sport (CZ)
+http://176.65.153.99:3001/play/a015/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Canal+ Sport 2
+http://176.65.153.99:3002/play/a01q/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",FIFA+ (1080p)
+https://95cedebd.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRklGQVBsdXNFbmdsaXNoX0hMUw/playlist.m3u8
+#EXTINF:-1 group-title="Սպորտ",Realmadrid TV HD
+http://90.163.85.113:8093/stream/26/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Inter TV (Italy) (1080p)
+https://d3k8wzt41aflvx.cloudfront.net/INTERTV/Live.m3u8
 #EXTINF:-1 group-title="Սպորտ",Eurosport 1 Pol
 http://85.117.37.43/eurosport1/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Eurosport 2 Pol
 http://111.88.7.92:8000/play/a01i/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",MMA-TV.com (1080p)
+https://streams2.sofast.tv/vglive-sk-462904/playlist.m3u8
 #EXTINF:-1 group-title="Սպորտ",КХЛ
 http://85.117.61.84/khl/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Спортивный
 https://live-3.otcnet.ru/sportivny/index.m3u8
-#EXTINF:-1 group-title="Սպորտ",1TV Sport Geo (2TV)
-https://tv.cdn.xsg.ge/gpb-2tv/index.m3u8
