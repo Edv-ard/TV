@@ -102,6 +102,44 @@ http://85.117.61.84/tv21/index.m3u8
 http://217.113.17.129:80/Ntvserial/index.m3u8
 #EXTINF:-1 group-title="Կինո և Սերիալներ",НТВ Хит
 http://217.113.17.129:80/Ntvxit/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA 2000s Movies
+https://live.antenna-tv.com/2000s/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Adventure
+https://live.antenna-tv.com/priklyucheniya/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Amoral
+https://live.antenna-tv.com/amoral/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA China & Hong Kong
+https://live.antenna-tv.com/kitay/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Crime
+https://live.antenna-tv.com/kriminal-film/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Detective
+https://live.antenna-tv.com/detektivy/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Disaster Movies
+https://live.antenna-tv.com/katastrofy/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Epics & Legends
+https://live.antenna-tv.com/epos/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Fantasy
+https://live.antenna-tv.com/fentezi/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA German Cinema
+https://live.antenna-tv.com/nemeckoe/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA History Movies
+https://live.antenna-tv.com/istoriya/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Horror
+https://live.antenna-tv.com/uzhasy/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Korean Cinema
+https://live.antenna-tv.com/koreyskoe/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Mafia & Gangsters
+https://live.antenna-tv.com/mafiya/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Martial Arts
+https://live.antenna-tv.com/boevye-iskusstva/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Monsters & Zombies
+https://live.antenna-tv.com/monstry/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA New Releases
+https://live.antenna-tv.com/novinki/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA War
+https://live.antenna-tv.com/voennye/index.m3u8
+#EXTINF:-1 group-title="Կինո և Սերիալներ",ANTENNA Westerns
+https://live.antenna-tv.com/vesterny/index.m3u8
 
 #EXTINF:-1 group-title="Ռուսական",Россия 1
 http://217.113.17.129:80/Russia1/index.m3u8
