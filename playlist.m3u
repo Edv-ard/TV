@@ -30,6 +30,8 @@ https://streamer1.connectto.com/ARTN_mobile/index.m3u8
 http://45.132.87.69:8080/match/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Матч! ТВ (պահեստային)
 http://tv.tuva.ru/machtv/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Матч! ТВ (պահեստային 2)
+http://178.134.1.158:8081/matchtv/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Setanta Sports 2 Geo
 http://178.134.1.158:8081/foodnetwork/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Setanta Sports 2 Geo (պահեստային)
@@ -38,7 +40,11 @@ http://85.117.61.84/setanta2/index.m3u8
 http://85.117.61.84/setanta3/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Eurosport 1 Pol
 http://85.117.37.43/eurosport1/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Eurosport 2 Pol
+http://111.88.7.92:8000/play/a01i/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",КХЛ
 http://85.117.61.84/khl/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Спортивный
 https://live-3.otcnet.ru/sportivny/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",1TV Sport Geo (2TV)
+https://tv.cdn.xsg.ge/gpb-2tv/index.m3u8
