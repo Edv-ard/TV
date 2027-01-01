@@ -108,6 +108,8 @@ https://fr-01.smotret-televizor.sbs/live/Q4_YkTfCeHt6JZ3s.m3u8
 https://fr-01.smotret-televizor.sbs/live/s6r3h91ErGjI6qKh.m3u8
 #EXTINF:-1 group-title="Սպորտ",M4 Sport (1080p)
 http://88.212.7.14/live/uatlmvixrr/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Матч! Боец HD
+https://live.uspeh.my/8027/video.m3u8?token=CnzFfhGywnYLtwQr
 #EXTINF:-1 group-title="Սպորտ",Match! Boets (576p)
 http://31.148.48.15/Match_Boec/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",MMA-TV.com (1080p)
