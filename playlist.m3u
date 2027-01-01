@@ -28,6 +28,8 @@ https://streamer1.connectto.com/AABC_WEB_1201/index.m3u8
 #EXTINF:-1 group-title="Հայկական",ARTN TV
 https://streamer1.connectto.com/ARTN_mobile/index.m3u8
 
+#EXTINF:-1 group-title="Սպորտ",FAST SPORT HD
+http://91.205.196.18:8000/play/a02t
 #EXTINF:-1 group-title="Սպորտ",Матч! ТВ
 http://45.132.87.69:8080/match/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Матч! ТВ (պահեստային)
@@ -36,6 +38,16 @@ http://tv.tuva.ru/machtv/index.m3u8
 http://178.134.1.158:8081/matchtv/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Match! Premier (576p)
 http://185.23.80.23:8080/MATCH_PREMIER/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Матч! Футбол 1 HD
+https://fr-01.smotret-televizor.sbs/live/aeqvd35RU3T_Yy-M.m3u8
+#EXTINF:-1 group-title="Սպորտ",Матч! Футбол 2 HD
+https://fr-01.smotret-televizor.sbs/live/mzcUAcZtHzC4x7lf.m3u8
+#EXTINF:-1 group-title="Սպորտ",Матч! Футбол 3 HD
+https://fr-01.smotret-televizor.sbs/live/p9XTgSkmOpF84dJv.m3u8
+#EXTINF:-1 group-title="Սպորտ",Okko Эфир
+https://fr-01.smotret-televizor.sbs/live/RkH60GvcWLXsWPkI.m3u8
+#EXTINF:-1 group-title="Սպորտ",Окко.Спорт 2
+https://fr-01.smotret-televizor.sbs/live/Ay-_8Gy92G2EkRTU.m3u8
 #EXTINF:-1 group-title="Սպորտ",1TV Sport Geo (2TV)
 https://tv.cdn.xsg.ge/gpb-2tv/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Setanta Sports 1
@@ -68,6 +80,10 @@ http://media1.skifnet.by/sporttv/index.m3u8
 http://176.65.153.99:3001/play/a015/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Canal+ Sport 2
 http://176.65.153.99:3002/play/a01q/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",ESPN Premium HD (ES)
+http://181.224.255.210:8001/play/a0pt/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",ESPN 2 HD (ES)
+http://181.224.255.210:8001/play/a0oj/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",FIFA+ (1080p)
 https://95cedebd.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRklGQVBsdXNFbmdsaXNoX0hMUw/playlist.m3u8
 #EXTINF:-1 group-title="Սպորտ",Realmadrid TV HD
@@ -76,16 +92,26 @@ http://90.163.85.113:8093/stream/26/index.m3u8
 https://d3k8wzt41aflvx.cloudfront.net/INTERTV/Live.m3u8
 #EXTINF:-1 group-title="Սպորտ",Eurovision Sport (1080p)
 https://amg26268-amg26268c34-amgplt0018.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg26268-amg26268c34-amgplt0018/playlist.m3u8
-#EXTINF:-1 group-title="Սպորտ",Eurosport 1 Pol
-http://85.117.37.43/eurosport1/index.m3u8
-#EXTINF:-1 group-title="Սպորտ",Eurosport 2 Pol
-http://111.88.7.92:8000/play/a01i/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Eurosport 1 (Antenna)
+https://fr-01.smotret-televizor.sbs/live/C_1ovRmZoDQ5yaYV.m3u8
+#EXTINF:-1 group-title="Սպորտ",Eurosport 2 (Antenna)
+https://fr-01.smotret-televizor.sbs/live/IQVufkg0D5tdOpEJ.m3u8
 #EXTINF:-1 group-title="Սպորտ",Eurosport 1 Russia (1080p)
 https://s7.iptv-24.net/1439/playlist.m3u8
 #EXTINF:-1 group-title="Սպորտ",Eurosport 2 Russia (1080p)
 https://s7.iptv-24.net/1452/playlist.m3u8
+#EXTINF:-1 group-title="Սպորտ",Eurosport 1 Pol
+http://85.117.37.43/eurosport1/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Eurosport 2 Pol
+http://111.88.7.92:8000/play/a01i/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Eurosport 4K Czechia
 http://88.212.15.50/live/esp_4k_atk/playlist.m3u8
+#EXTINF:-1 group-title="Սպորտ",Матч! Арена
+https://fr-01.smotret-televizor.sbs/live/LzSzxwSmUe-j0SN2.m3u8
+#EXTINF:-1 group-title="Սպորտ",Матч! Страна
+https://fr-01.smotret-televizor.sbs/live/Q4_YkTfCeHt6JZ3s.m3u8
+#EXTINF:-1 group-title="Սպորտ",Матч! Планета
+https://fr-01.smotret-televizor.sbs/live/s6r3h91ErGjI6qKh.m3u8
 #EXTINF:-1 group-title="Սպորտ",M4 Sport (1080p)
 http://88.212.7.14/live/uatlmvixrr/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Match! Boets (576p)
