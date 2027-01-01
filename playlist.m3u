@@ -44,6 +44,8 @@ http://85.117.61.84/setanta2/index.m3u8
 http://178.134.1.158:8081/foodnetwork/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Setanta Sports 3 Geo
 http://85.117.61.84/setanta3/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Setanta Sports 2 HD RU
+https://live.uspeh.my/8676/video.m3u8?token=CnzFfhGywnYLtwQr
 #EXTINF:-1 group-title="Սպորտ",Prima Sport 1 (576p)
 http://91.235.165.117:8001/play/a07x/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Prima Sport 2 (576p)
