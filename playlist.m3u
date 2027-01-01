@@ -29,7 +29,7 @@ https://streamer1.connectto.com/AABC_WEB_1201/index.m3u8
 https://streamer1.connectto.com/ARTN_mobile/index.m3u8
 
 #EXTINF:-1 group-title="Սպորտ",FAST SPORT HD
-http://91.205.196.18:8000/play/a02t
+http://91.205.196.18:8000/play/a02t/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Матч! ТВ
 http://45.132.87.69:8080/match/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Матч! ТВ (պահեստային)
