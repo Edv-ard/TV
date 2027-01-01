@@ -38,14 +38,26 @@ http://178.134.1.158:8081/matchtv/index.m3u8
 http://185.23.80.23:8080/MATCH_PREMIER/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",1TV Sport Geo (2TV)
 https://tv.cdn.xsg.ge/gpb-2tv/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Setanta Sports 1
+https://fr-01.smotret-televizor.sbs/live/6NHvu4jEjKEUwVsZ.m3u8
+#EXTINF:-1 group-title="Սպորտ",Setanta Sports 1 HD (KZ)
+https://live.uspeh.my/8379/video.m3u8?token=CnzFfhGywnYLtwQr
 #EXTINF:-1 group-title="Սպորտ",Setanta Sports 2 Geo
 http://85.117.61.84/setanta2/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Setanta Sports 2 Geo (պահեստային)
 http://178.134.1.158:8081/foodnetwork/index.m3u8
-#EXTINF:-1 group-title="Սպորտ",Setanta Sports 3 Geo
-http://85.117.61.84/setanta3/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Setanta Sports 2
+https://fr-01.smotret-televizor.sbs/live/V8q__taw0z-Txd1p.m3u8
 #EXTINF:-1 group-title="Սպորտ",Setanta Sports 2 HD RU
 https://live.uspeh.my/8676/video.m3u8?token=CnzFfhGywnYLtwQr
+#EXTINF:-1 group-title="Սպորտ",Setanta Sports 3 Geo
+http://85.117.61.84/setanta3/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",Setanta Sports
+https://fr-01.smotret-televizor.sbs/live/oQS7Xwz5OB30EgdS.m3u8
+#EXTINF:-1 group-title="Սպորտ",Setanta Sports+
+https://fr-01.smotret-televizor.sbs/live/oWKLcA9Jh1E2pWT6.m3u8
+#EXTINF:-1 group-title="Սպորտ",Setanta Qazaqstan HD
+https://live.uspeh.my/8538/video.m3u8?token=CnzFfhGywnYLtwQr
 #EXTINF:-1 group-title="Սպորտ",Prima Sport 1 (576p)
 http://91.235.165.117:8001/play/a07x/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Prima Sport 2 (576p)
