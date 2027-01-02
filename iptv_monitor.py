@@ -29,6 +29,7 @@ GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
 GEMINI_MODELS = [
+    "gemini-2.5-flash-lite",
     "gemini-helium",
     "gemini-4-hydrogen",
     "gemini-3.8-flash",
