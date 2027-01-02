@@ -4,7 +4,8 @@ import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
+from urllib.parse import urlparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -16,6 +17,9 @@ CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
 STATE_FILE = Path("state.json")
 NOTIFY_IF_EMPTY = False  # True՝ եթե ուզում ես նոր հղում չլինելու դեպքում էլ գրի
+
+HEAD_CHECK_BYTES = 16 * 1024       # Առաջին 16 ԿԲ-ը՝ #EXTM3U ստուգելու համար
+MAX_PLAYLIST_BYTES = 10 * 1024 * 1024  # Առավելագույնը 10 ՄԲ մեկ փլեյլիստի համար
 
 # Մշտական փլեյլիստեր, որոնք կարող են թարմանալ GitHub-ում առանց Telegram-ում նոր գրառման
 EXTRA_PLAYLIST_URLS = [
@@ -55,11 +59,40 @@ TARGET_KEYWORDS = [
     "bein sport",
 ]
 
-# Բացառվող բառեր (օրինակ՝ կինոալիքներ, որոնց անունում կա «спорт»)
+# Բացառվող բառեր
 EXCLUDE_KEYWORDS = [
     "mm спорт",
     "acestream",
 ]
+
+# Դոմեններ, որոնցով իմաստ չունի մտնել փլեյլիստ փնտրելու
+IGNORED_DOMAINS = {
+    "t.me",
+    "telegram.me",
+    "telegram.dog",
+    "youtube.com",
+    "www.youtube.com",
+    "youtu.be",
+    "vk.com",
+    "ok.ru",
+    "instagram.com",
+    "www.instagram.com",
+    "facebook.com",
+    "www.facebook.com",
+    "tiktok.com",
+    "twitter.com",
+    "x.com",
+    "play.google.com",
+    "apps.apple.com",
+    "donationalerts.com",
+    "boosty.to",
+}
+
+IGNORED_EXTENSIONS = (
+    ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".ico",
+    ".mp4", ".mkv", ".avi", ".mov", ".mp3", ".ogg",
+    ".zip", ".rar", ".7z", ".tar", ".gz", ".apk", ".exe", ".pdf",
+)
 
 HEADERS = {
     "User-Agent": (
@@ -89,33 +122,138 @@ def save_state(seen_urls: Set[str]) -> None:
     )
 
 
-def fetch_playlist_urls_from_telegram(channel: str) -> List[str]:
+def normalize_url(raw_url: str) -> str:
+    url = raw_url.strip().rstrip(".,);]\"'>")
+
+    # github.com/user/repo/blob/branch/file -> raw.githubusercontent.com/user/repo/branch/file
+    m_gh = re.match(
+        r"^https?://github\.com/([^/]+/[^/]+)/blob/(.+)$", url, re.IGNORECASE
+    )
+    if m_gh:
+        return f"https://raw.githubusercontent.com/{m_gh.group(1)}/{m_gh.group(2)}"
+
+    # pastebin.com/AbCdEf -> pastebin.com/raw/AbCdEf
+    m_pb = re.match(r"^https?://(?:www\.)?pastebin\.com/([A-Za-z0-9]+)$", url, re.IGNORECASE)
+    if m_pb:
+        return f"https://pastebin.com/raw/{m_pb.group(1)}"
+
+    return url
+
+
+def should_skip_url(url: str) -> bool:
+    if not url.startswith(("http://", "https://")):
+        return True
+    # Telegram-ը երբեմն տեքստում կրճատում է երկար հղումները «…» նշանով
+    if "…" in url or url.endswith("..."):
+        return True
+
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    path = (parsed.path or "").lower()
+
+    if not host or host in IGNORED_DOMAINS:
+        return True
+    if any(host.endswith("." + d) for d in IGNORED_DOMAINS):
+        return True
+    if any(path.endswith(ext) for ext in IGNORED_EXTENSIONS):
+        return True
+
+    return False
+
+
+def fetch_urls_from_telegram(channel: str) -> List[str]:
     url = f"https://t.me/s/{channel}"
     resp = requests.get(url, headers=HEADERS, timeout=25)
     resp.raise_for_status()
 
     soup = BeautifulSoup(resp.text, "html.parser")
     found: List[str] = []
-    url_pattern = re.compile(r"https?://[^\s<>\"']+\.(?:m3u8?|txt)", re.IGNORECASE)
+    url_pattern = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
 
     for msg in soup.select(".tgme_widget_message_text"):
-        # 1) HTML <a href="..."> հղումներ
+        # 1) HTML <a href="..."> հղումներ (ամբողջական URL-ներ)
         for a in msg.find_all("a", href=True):
-            href = a["href"].strip()
-            if "t.me/" in href:
-                continue
-            if re.search(r"\.(?:m3u8?|txt)(?:\?.*)?$", href, re.IGNORECASE):
-                found.append(href)
+            candidate = normalize_url(a["href"])
+            if not should_skip_url(candidate):
+                found.append(candidate)
 
-        # 2) Տեքստի մեջ դրված հղումներ
+        # 2) Պարզ տեքստում գրված հղումներ
         text = msg.get_text(" ", strip=True)
         for m in url_pattern.findall(text):
-            cleaned = m.rstrip(".,);]\"'")
-            if "t.me/" not in cleaned:
-                found.append(cleaned)
+            candidate = normalize_url(m)
+            if not should_skip_url(candidate):
+                found.append(candidate)
 
-    # Պահում ենք հերթականությունը՝ հեռացնելով կրկնությունները
     return list(dict.fromkeys(found))
+
+
+def fetch_playlist_or_stream(
+    url: str, visited_final_urls: Set[str]
+) -> Tuple[Optional[str], Optional[str]]:
+    """
+    Մտնում է հղումով (անցնելով redirect-ներով) և ստուգում՝ արդյոք ներսում M3U փլեյլիստ է։
+    Վերադարձնում է:
+      ("playlist", text) — եթե գտնվել է ալիքների փլեյլիստ
+      ("direct_stream", final_url) — եթե հղումը հենց ուղիղ .m3u8 հոսք է
+      (None, None) — եթե փլեյլիստ չէ կամ անհասանելի է
+    """
+    try:
+        with requests.get(
+            url, headers=HEADERS, timeout=20, allow_redirects=True, stream=True
+        ) as resp:
+            if resp.status_code != 200:
+                return None, None
+
+            final_url = resp.url
+            if final_url in visited_final_urls:
+                return None, None
+            visited_final_urls.add(final_url)
+
+            # Եթե redirect-ից հետո պարզվի՝ անպետք դոմեն/ֆայլ է
+            if should_skip_url(final_url):
+                return None, None
+
+            buf = bytearray()
+            head_checked = False
+
+            for chunk in resp.iter_content(chunk_size=8192):
+                if not chunk:
+                    continue
+                buf.extend(chunk)
+
+                # Առաջին 16 ԿԲ-ով ստուգում ենք՝ արդյոք M3U բովանդակություն է
+                if not head_checked and len(buf) >= HEAD_CHECK_BYTES:
+                    head_lower = buf.decode("utf-8", errors="ignore").lower()
+                    if "#extm3u" not in head_lower and "#extinf" not in head_lower:
+                        return None, None
+                    head_checked = True
+
+                if len(buf) >= MAX_PLAYLIST_BYTES:
+                    break
+
+            text = buf.decode("utf-8-sig", errors="replace")
+            text_lower = text.lower()
+
+            if "#extm3u" not in text_lower and "#extinf" not in text_lower:
+                return None, None
+
+            # Տարբերակում ենք՝ սա ուղիղ HLS հոսք է (մեկ ալիք), թե բազմաալիք փլեյլիստ
+            is_hls_manifest = (
+                "#ext-x-stream-inf" in text_lower
+                or "#ext-x-targetduration" in text_lower
+            )
+            if is_hls_manifest:
+                if ".m3u8" in final_url.lower():
+                    return "direct_stream", final_url
+                return None, None
+
+            if "#extinf" in text_lower:
+                return "playlist", text
+
+            return None, None
+    except Exception as exc:
+        print(f"Skip {url}: {exc}")
+        return None, None
 
 
 def parse_m3u(content: str) -> List[Tuple[str, str]]:
@@ -129,9 +267,18 @@ def parse_m3u(content: str) -> List[Tuple[str, str]]:
             continue
 
         if line.startswith("#EXTINF"):
-            current_name = line.split(",")[-1].strip()
+            last_quote = line.rfind('"')
+            comma_idx = (
+                line.find(",", last_quote + 1)
+                if last_quote != -1
+                else line.find(",")
+            )
+            current_name = (
+                line[comma_idx + 1:].strip()
+                if comma_idx != -1
+                else line.split(",")[-1].strip()
+            )
         elif line.startswith("#"):
-            # Բաց ենք թողնում #EXTGRP, #EXTVLCOPT և այլն
             continue
         elif line.startswith(("http://", "https://")):
             if current_name:
@@ -186,36 +333,33 @@ def main() -> None:
     seen_urls = load_state()
 
     try:
-        tg_playlists = fetch_playlist_urls_from_telegram(TELEGRAM_CHANNEL)
+        tg_urls = fetch_urls_from_telegram(TELEGRAM_CHANNEL)
     except Exception as exc:
         print(f"Telegram fetch error: {exc}")
-        tg_playlists = []
+        tg_urls = []
 
-    all_playlists = list(dict.fromkeys(tg_playlists + EXTRA_PLAYLIST_URLS))
-    print(f"Checking {len(all_playlists)} playlist URLs...")
+    all_urls = list(dict.fromkeys(tg_urls + EXTRA_PLAYLIST_URLS))
+    print(f"Checking {len(all_urls)} candidate URLs...")
 
-    new_streams: Dict[str, Tuple[str, str]] = {}  # stream_url -> (name, source_playlist)
+    visited_final_urls: Set[str] = set()
+    new_streams: Dict[str, Tuple[str, str]] = {}
 
-    for pl_url in all_playlists:
-        # Եթե ալիքում ուղիղ .m3u8 է դրված (ոչ թե փլեյլիստ)
-        if pl_url.lower().endswith(".m3u8"):
-            if pl_url not in seen_urls:
-                new_streams[pl_url] = ("Direct Stream", pl_url)
+    for candidate_url in all_urls:
+        kind, payload = fetch_playlist_or_stream(candidate_url, visited_final_urls)
+        if not kind or not payload:
             continue
 
-        try:
-            r = requests.get(pl_url, headers=HEADERS, timeout=20)
-            if r.status_code != 200 or "#EXTINF" not in r.text:
-                continue
-        except Exception as exc:
-            print(f"Skip {pl_url}: {exc}")
+        if kind == "direct_stream":
+            if payload not in seen_urls and payload not in new_streams:
+                new_streams[payload] = ("Direct Stream", candidate_url)
             continue
 
-        for name, stream_url in parse_m3u(r.text):
-            if stream_url in seen_urls or stream_url in new_streams:
-                continue
-            if is_matching_channel(name, stream_url):
-                new_streams[stream_url] = (name, pl_url)
+        if kind == "playlist":
+            for name, stream_url in parse_m3u(payload):
+                if stream_url in seen_urls or stream_url in new_streams:
+                    continue
+                if is_matching_channel(name, stream_url):
+                    new_streams[stream_url] = (name, candidate_url)
 
     if not new_streams:
         print("No new matching streams found.")
@@ -225,7 +369,6 @@ def main() -> None:
             )
         return
 
-    # Պատրաստում ենք մաքուր .m3u ֆայլ՝ պատրաստ VLC-ով ստուգելու համար
     m3u_lines = ["#EXTM3U"]
     summary_names: List[str] = []
 
