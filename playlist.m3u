@@ -34,14 +34,18 @@ http://45.132.87.69:8080/match/index.m3u8
 http://tv.tuva.ru/machtv/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Матч! ТВ (պահեստային 2)
 http://178.134.1.158:8081/matchtv/index.m3u8
-#EXTINF:-1 group-title="Սպորտ",Match! Premier (576p)
-http://185.23.80.23:8080/MATCH_PREMIER/index.m3u8
+#EXTINF:-1 group-title="Սպորտ",МАТЧ! HD
+https://live.uspeh.my/8179/video.m3u8?token=CnzFfhGywnYLtwQr
+#EXTINF:-1 group-title="Սպորտ",МАТЧ!
+https://live.uspeh.my/8016/video.m3u8?token=CnzFfhGywnYLtwQr
+#EXTINF:-1 group-title="Սպորտ",Матч! Премьер
+https://live.uspeh.my/8023/video.m3u8?token=CnzFfhGywnYLtwQr
 #EXTINF:-1 group-title="Սպորտ",Матч! Футбол 1 HD
 https://live.uspeh.my/8236/video.m3u8?token=CnzFfhGywnYLtwQr
 #EXTINF:-1 group-title="Սպորտ",Матч! Футбол 2 HD
-https://fr-01.smotret-televizor.sbs/live/mzcUAcZtHzC4x7lf.m3u8
+https://live.uspeh.my/8237/video.m3u8?token=CnzFfhGywnYLtwQr
 #EXTINF:-1 group-title="Սպորտ",Матч! Футбол 3 HD
-https://fr-01.smotret-televizor.sbs/live/p9XTgSkmOpF84dJv.m3u8
+https://live.uspeh.my/8238/video.m3u8?token=CnzFfhGywnYLtwQr
 #EXTINF:-1 group-title="Սպորտ",Okko Эфир
 https://fr-01.smotret-televizor.sbs/live/RkH60GvcWLXsWPkI.m3u8
 #EXTINF:-1 group-title="Սպորտ",Окко.Спорт 2
@@ -101,11 +105,11 @@ http://111.88.7.92:8000/play/a01i/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Eurosport 4K Czechia
 http://88.212.15.50/live/esp_4k_atk/playlist.m3u8
 #EXTINF:-1 group-title="Սպորտ",Матч! Арена
-https://fr-01.smotret-televizor.sbs/live/LzSzxwSmUe-j0SN2.m3u8
+https://live.uspeh.my/8018/video.m3u8?token=CnzFfhGywnYLtwQr
 #EXTINF:-1 group-title="Սպորտ",Матч! Страна
-https://fr-01.smotret-televizor.sbs/live/Q4_YkTfCeHt6JZ3s.m3u8
+https://live.uspeh.my/8019/video.m3u8?token=CnzFfhGywnYLtwQr
 #EXTINF:-1 group-title="Սպորտ",Матч! Планета
-https://fr-01.smotret-televizor.sbs/live/s6r3h91ErGjI6qKh.m3u8
+https://live.uspeh.my/8549/video.m3u8?token=CnzFfhGywnYLtwQr
 #EXTINF:-1 group-title="Սպորտ",M4 Sport (1080p)
 http://88.212.7.14/live/uatlmvixrr/index.m3u8
 #EXTINF:-1 group-title="Սպորտ",Матч! Боец HD
