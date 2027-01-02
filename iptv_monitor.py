@@ -46,6 +46,14 @@ TELEGRAM_CHANNELS = [
     "TELEVIZORcha",
     "iptvm3uplay",
     "IPTVPlaylistZONE",
+    "iptvlinksm3u8",
+    "andrij10301985",
+    "IPTVXTREAM_FREE",
+    "m3umax_freeiptv",
+    "sorenab2",
+    "cccamfree56",
+    "i_STAR_APK",
+    
 ]
 
 # 2) Մշտական փլեյլիստեր
