@@ -44,6 +44,8 @@ MAX_NEW_PER_CATEGORY = 15      # Առավելագույնը 15 նոր հղում
 # 1) Բաց Telegram ալիքներ (առանց @ նշանի)
 TELEGRAM_CHANNELS = [
     "TELEVIZORcha",
+    "iptvm3uplay",
+    "IPTVPlaylistZONE",
 ]
 
 # 2) Մշտական փլեյլիստեր
