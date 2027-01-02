@@ -27,7 +27,22 @@ CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
+
+GEMINI_MODELS = [
+    "gemini-helium",
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+]
+
+GEMINI_MODEL_TIMEOUTS_MS = {
+    "gemini-helium": 60_000,
+    "gemini-4-hydrogen": 60_000,
+}
+DEFAULT_GEMINI_TIMEOUT_MS = 35_000
 
 STATE_FILE = Path("state.json")
 OPTIONAL_EXISTING_PLAYLIST = Path("my_playlist.m3u")  # Ընտրովի՝ միայն կարդալու համար (չի փոփոխվում)
@@ -433,35 +448,63 @@ def search_web_with_gemini() -> List[str]:
         print("google-genai package is not installed; skipping AI web search.")
         return []
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
     url_pattern = re.compile(r"https?://[^\s<>\"'\)\]]+", re.IGNORECASE)
     raw_candidates: List[str] = []
 
     for prompt in AI_WEB_SEARCH_PROMPTS:
-        try:
-            response = client.models.generate_content(
-                model=GEMINI_MODEL,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    tools=[types.Tool(google_search=types.GoogleSearch())],
-                    temperature=0.1,
-                ),
+        succeeded = False
+
+        for model_name in GEMINI_MODELS:
+            timeout_ms = GEMINI_MODEL_TIMEOUTS_MS.get(
+                model_name, DEFAULT_GEMINI_TIMEOUT_MS
             )
+            try:
+                client = genai.Client(
+                    api_key=GEMINI_API_KEY,
+                    http_options=types.HttpOptions(timeout=timeout_ms),
+                )
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        tools=[types.Tool(google_search=types.GoogleSearch())],
+                        temperature=0.1,
+                    ),
+                )
 
-            if response.text:
-                raw_candidates.extend(url_pattern.findall(response.text))
+                found_this_call: List[str] = []
+                if response.text:
+                    found_this_call.extend(url_pattern.findall(response.text))
 
-            candidates = getattr(response, "candidates", None) or []
-            for cand in candidates:
-                gm = getattr(cand, "grounding_metadata", None)
-                chunks = getattr(gm, "grounding_chunks", None) or []
-                for ch in chunks:
-                    web = getattr(ch, "web", None)
-                    uri = getattr(web, "uri", None)
-                    if uri:
-                        raw_candidates.append(uri)
-        except Exception as exc:
-            print(f"Gemini web search error: {exc}")
+                candidates = getattr(response, "candidates", None) or []
+                for cand in candidates:
+                    gm = getattr(cand, "grounding_metadata", None)
+                    chunks = getattr(gm, "grounding_chunks", None) or []
+                    for ch in chunks:
+                        web = getattr(ch, "web", None)
+                        uri = getattr(web, "uri", None)
+                        if uri:
+                            found_this_call.append(uri)
+
+                if found_this_call:
+                    print(
+                        f"Gemini web search succeeded with '{model_name}': "
+                        f"{len(found_this_call)} raw URL(s)"
+                    )
+                    raw_candidates.extend(found_this_call)
+                    succeeded = True
+                    break
+
+                print(
+                    f"Gemini model '{model_name}' returned 0 URLs; trying next model..."
+                )
+            except Exception as exc:
+                print(
+                    f"Gemini model '{model_name}' failed ({exc}); trying next model..."
+                )
+
+        if not succeeded:
+            print("All Gemini fallback models failed or returned 0 URLs for prompt.")
 
     expanded: List[str] = []
     for u in dict.fromkeys(raw_candidates):
