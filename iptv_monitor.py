@@ -1,8 +1,10 @@
 import hashlib
+import html
 import io
 import json
 import os
 import re
+import time
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,45 +25,47 @@ except ImportError:
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
-# Ընտրովի բանալիներ՝ համացանցում և GitHub-ում որոնելու համար
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
 
 STATE_FILE = Path("state.json")
-NOTIFY_IF_EMPTY = False  # True՝ եթե ուզում ես նոր հղում չլինելու դեպքում էլ գրի
+OPTIONAL_EXISTING_PLAYLIST = Path("my_playlist.m3u")  # Ընտրովի՝ միայն կարդալու համար (չի փոփոխվում)
 
-HEAD_CHECK_BYTES = 16 * 1024            # Առաջին 16 ԿԲ-ը՝ #EXTM3U ստուգելու համար
-MAX_PLAYLIST_BYTES = 10 * 1024 * 1024   # Առավելագույնը 10 ՄԲ մեկ փլեյլիստի համար
+NOTIFY_IF_EMPTY = False  # True՝ եթե ուզում ես նոր հղում չլինելու դեպքում էլ գրի
+SEND_M3U_FILE = False    # True՝ եթե կոդի բլոկից բացի նաև .m3u ֆայլ ես ուզում
+
+HEAD_CHECK_BYTES = 16 * 1024
+MAX_PLAYLIST_BYTES = 10 * 1024 * 1024
 MAX_GITHUB_REPOS_PER_QUERY = 5
 MAX_M3U_PER_GITHUB_REPO = 5
 
-# 1) Բաց Telegram ալիքների ցանկ (հետագայում ուղղակի ավելացրու նոր անուններ՝ առանց @ նշանի)
+# Չափազանց շատ կրկնօրինակներ չուղարկելու սահմանափակումներ (մեկ ստուգման համար)
+MAX_NEW_PER_CHANNEL_NAME = 2   # Առավելագույնը 2 նոր հղում նույն անունով ալիքի համար
+MAX_NEW_PER_CATEGORY = 15      # Առավելագույնը 15 նոր հղում մեկ բաժնում
+
+# 1) Բաց Telegram ալիքներ (առանց @ նշանի)
 TELEGRAM_CHANNELS = [
     "TELEVIZORcha",
-    # "another_iptv_channel",
 ]
 
-# 2) Մշտական փլեյլիստեր (այդ թվում՝ բաց աղբյուրներ)
+# 2) Մշտական փլեյլիստեր
 EXTRA_PLAYLIST_URLS = [
     "https://raw.githubusercontent.com/slava-67/TV/refs/heads/IPTV/avto.m3u",
     "https://raw.githubusercontent.com/slava-67/TV/refs/heads/IPTV/provayder.m3u",
     "https://raw.githubusercontent.com/slava-67/TV/refs/heads/IPTV/vpn.m3u",
     "https://raw.githubusercontent.com/slava-67/TV/refs/heads/IPTV/tva5.m3u",
     "https://raw.githubusercontent.com/slava-67/TV/refs/heads/IPTV/tva1.m3u",
-    # Բաց պաշտոնական/հանրային հոսքեր (ցանկության դեպքում հանիր # նշանները)․
-    # "https://iptv-org.github.io/iptv/countries/am.m3u",
-    # "https://iptv-org.github.io/iptv/countries/ge.m3u",
 ]
 
-# 3) GitHub-ի որոնման հարցումներ՝ թարմ բաց .m3u ռեպոզիտորիաներ գտնելու համար
+# 3) GitHub-ի որոնում
 ENABLE_GITHUB_SEARCH = True
 GITHUB_SEARCH_QUERIES = [
     "iptv m3u ru sport",
     "iptv playlist m3u8",
 ]
 
-# 4) Համացանցի որոնման հարցումներ Gemini Google Search-ի միջոցով
+# 4) Համացանցի որոնում Gemini + Google Search-ով
 ENABLE_AI_WEB_SEARCH = True
 AI_WEB_SEARCH_PROMPTS = [
     (
@@ -72,7 +76,6 @@ AI_WEB_SEARCH_PROMPTS = [
     ),
 ]
 
-# Տրանսլիտերացիայի աղյուսակներ (կիրիլիցա և հայերեն -> լատինատառ)
 CYRILLIC_TO_LATIN = str.maketrans({
     "а": "a", "б": "b", "в": "v", "г": "g", "ґ": "g", "д": "d",
     "е": "e", "ё": "e", "є": "e", "ж": "zh", "з": "z",
@@ -98,7 +101,6 @@ STRIP_SUFFIX_RE = re.compile(
     r"ru|ua|am|arm|geo|ge|en|es|fr|pl|cz|lv|lt|ee|kz|sub|subt|pahestayin)\b"
 )
 
-# Ամբողջ ցանկի կանոնները՝ ըստ քո բաժինների հերթականության
 CATEGORY_RULES = [
     ("Հայկական", {
         "contains": [
@@ -237,16 +239,26 @@ def base_name(norm: str) -> str:
 
 
 def load_state() -> Set[str]:
+    hashes: Set[str] = set()
     if STATE_FILE.exists():
         try:
             data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-            hashes = set(data.get("seen_hashes", []))
+            hashes.update(data.get("seen_hashes", []))
             for old_url in data.get("seen_urls", []):
                 hashes.add(hash_url(old_url))
-            return hashes
         except Exception:
-            return set()
-    return set()
+            pass
+
+    # Եթե ռեպոզիտորիայում կա my_playlist.m3u, միայն կարդում ենք՝ արդեն ունեցած հղումները բաց թողնելու համար
+    if OPTIONAL_EXISTING_PLAYLIST.exists():
+        try:
+            content = OPTIONAL_EXISTING_PLAYLIST.read_text(encoding="utf-8-sig")
+            for _, _, url in parse_m3u(content):
+                hashes.add(hash_url(url.strip()))
+        except Exception:
+            pass
+
+    return hashes
 
 
 def save_state(seen_hashes: Set[str]) -> None:
@@ -365,7 +377,6 @@ def extract_m3u_from_github_repo(
 
 
 def expand_github_repo_url_if_needed(url: str) -> List[str]:
-    """Եթե հղումը տանում է GitHub ռեպոզիտորիայի գլխավոր էջ, ներսից հանում է .m3u ֆայլերը։"""
     m = re.match(r"^https?://github\.com/([^/]+/[^/]+)/?$", url.strip(), re.IGNORECASE)
     if not m:
         return [url]
@@ -437,11 +448,9 @@ def search_web_with_gemini() -> List[str]:
                 ),
             )
 
-            # 1) Պատասխանի տեքստում նշված հղումները
             if response.text:
                 raw_candidates.extend(url_pattern.findall(response.text))
 
-            # 2) Google Search-ի grounding աղբյուրների հղումները
             candidates = getattr(response, "candidates", None) or []
             for cand in candidates:
                 gm = getattr(cand, "grounding_metadata", None)
@@ -608,6 +617,40 @@ def classify_channel(name: str, group: str, stream_url: str) -> Optional[str]:
     return None
 
 
+def build_code_chunks(
+    grouped: Dict[str, List[Tuple[str, str]]],
+    max_escaped_chars: int = 3600,
+) -> List[str]:
+    """Կազմում է քո ցանկի ֆորմատով կոդի բլոկներ՝ տեղավորվելով Telegram-ի 4096 նիշի մեջ։"""
+    ordered_cats = CATEGORY_ORDER + [c for c in grouped if c not in CATEGORY_ORDER]
+    chunks: List[str] = []
+    current_parts: List[str] = []
+    current_len = 0
+
+    for cat in ordered_cats:
+        items = grouped.get(cat, [])
+        if not items:
+            continue
+
+        for idx, (name, url) in enumerate(items):
+            entry = f'#EXTINF:-1 group-title="{cat}",{name}\n{url}'
+            sep = "\n\n" if (idx == 0 and current_parts) else ("\n" if current_parts else "")
+            entry_escaped_len = len(html.escape(sep + entry))
+
+            if current_parts and current_len + entry_escaped_len > max_escaped_chars:
+                chunks.append("".join(current_parts))
+                current_parts = [entry]
+                current_len = len(html.escape(entry))
+            else:
+                current_parts.append(sep + entry)
+                current_len += entry_escaped_len
+
+    if current_parts:
+        chunks.append("".join(current_parts))
+
+    return chunks
+
+
 def send_telegram_message(text: str) -> None:
     resp = requests.post(
         f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
@@ -641,17 +684,19 @@ def main() -> None:
     gh_urls = search_github_m3u_playlists()
     ai_urls = search_web_with_gemini()
 
-    # Եթե Telegram-ում կամ այլ տեղ դրված է ամբողջ GitHub ռեպոյի հղում, այն էլ բացում ենք
     raw_all = list(dict.fromkeys(tg_urls + EXTRA_PLAYLIST_URLS + gh_urls + ai_urls))
     all_urls: List[str] = []
     for u in raw_all:
         all_urls.extend(expand_github_repo_url_if_needed(u))
     all_urls = list(dict.fromkeys(all_urls))
-
     print(f"Total unique candidate URLs to check: {len(all_urls)}")
 
     visited_final_urls: Set[str] = set()
-    new_streams: Dict[str, Tuple[str, str]] = {}
+    grouped: Dict[str, List[Tuple[str, str]]] = defaultdict(list)
+    added_per_cat: Dict[str, int] = defaultdict(int)
+    added_per_name: Dict[str, int] = defaultdict(int)
+    newly_accepted_hashes: Set[str] = set()
+    total_new = 0
 
     for candidate_url in all_urls:
         kind, payload = fetch_playlist_or_stream(candidate_url, visited_final_urls)
@@ -660,67 +705,70 @@ def main() -> None:
 
         if kind == "direct_stream":
             u_hash = hash_url(payload)
-            if u_hash not in seen_hashes and payload not in new_streams:
-                new_streams[payload] = ("Այլ", "Direct Stream")
+            if u_hash in seen_hashes or u_hash in newly_accepted_hashes:
+                continue
+            if added_per_cat["Այլ"] >= MAX_NEW_PER_CATEGORY:
+                continue
+            grouped["Այլ"].append(("Direct Stream", payload))
+            added_per_cat["Այլ"] += 1
+            newly_accepted_hashes.add(u_hash)
+            total_new += 1
             continue
 
         if kind == "playlist":
             for name, group, stream_url in parse_m3u(payload):
                 u_hash = hash_url(stream_url)
-                if u_hash in seen_hashes or stream_url in new_streams:
+                if u_hash in seen_hashes or u_hash in newly_accepted_hashes:
                     continue
-                category = classify_channel(name, group, stream_url)
-                if category:
-                    new_streams[stream_url] = (category, name)
 
-    if not new_streams:
+                category = classify_channel(name, group, stream_url)
+                if not category:
+                    continue
+
+                clean_name = name.replace("\n", " ").strip()
+                norm_ch_key = f"{category}::{normalize_name(clean_name)}"
+
+                if added_per_cat[category] >= MAX_NEW_PER_CATEGORY:
+                    continue
+                if added_per_name[norm_ch_key] >= MAX_NEW_PER_CHANNEL_NAME:
+                    continue
+
+                grouped[category].append((clean_name, stream_url))
+                added_per_cat[category] += 1
+                added_per_name[norm_ch_key] += 1
+                newly_accepted_hashes.add(u_hash)
+                total_new += 1
+
+    if total_new == 0:
         print("No new matching streams found.")
+        save_state(seen_hashes)
         if NOTIFY_IF_EMPTY:
-            send_telegram_message(
-                "📺 Այսօր քո ցանկի համար նոր .m3u8 հղումներ չգտնվեցին։"
-            )
+            send_telegram_message("📺 Այսօր քո ալիքների համար նոր .m3u8 հղումներ չգտնվեցին։")
         return
 
-    grouped: Dict[str, List[Tuple[str, str]]] = defaultdict(list)
-    for stream_url, (category, name) in new_streams.items():
-        clean_name = name.replace("\n", " ").strip()
-        grouped[category].append((clean_name, stream_url))
-        seen_hashes.add(hash_url(stream_url))
+    chunks = build_code_chunks(grouped)
+    total_parts = len(chunks)
 
-    m3u_lines = ["#EXTM3U"]
-    cat_summary: List[str] = []
-    ordered_cats = CATEGORY_ORDER + [c for c in grouped if c not in CATEGORY_ORDER]
+    for idx, chunk in enumerate(chunks, start=1):
+        part_label = f" (մաս {idx}/{total_parts})" if total_parts > 1 else ""
+        header = f"📺 <b>Թարմ .m3u8 հղումներ՝ {total_new} ալիք</b>{part_label}\n\n"
+        msg = f"{header}<pre>{html.escape(chunk)}</pre>"
+        send_telegram_message(msg)
+        if idx < total_parts:
+            time.sleep(0.5)
 
-    for cat in ordered_cats:
-        items = grouped.get(cat, [])
-        if not items:
-            continue
-        cat_summary.append(f"• <b>{cat}</b>: {len(items)}")
-        m3u_lines.append("")
-        for clean_name, stream_url in items:
-            m3u_lines.append(f'#EXTINF:-1 group-title="{cat}",{clean_name}')
-            m3u_lines.append(stream_url)
+    if SEND_M3U_FILE:
+        today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        full_new_m3u = "#EXTM3U\n" + "\n\n".join(chunks) + "\n"
+        send_telegram_document(
+            f"new_channels_{today_str}.m3u",
+            full_new_m3u,
+            f"📎 Նույն {total_new} թարմ հղումները՝ .m3u ֆայլով",
+        )
 
-    m3u_content = "\n".join(m3u_lines) + "\n"
-    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    filename = f"new_channels_{today_str}.m3u"
-
-    sources_used = [f"Telegram ({len(TELEGRAM_CHANNELS)})"]
-    if ENABLE_GITHUB_SEARCH:
-        sources_used.append("GitHub")
-    if ENABLE_AI_WEB_SEARCH and GEMINI_API_KEY:
-        sources_used.append("Web/AI")
-
-    caption = (
-        f"📺 <b>Գտնվել է {len(new_streams)} նոր .m3u8 հղում</b>\n"
-        f"🔎 Աղբյուրներ՝ {', '.join(sources_used)}\n\n"
-        + "\n".join(cat_summary)
-        + "\n\nԿից ֆայլում բոլորը դասավորված են ըստ քո բաժինների։"
-    )
-
-    send_telegram_document(filename, m3u_content, caption)
+    seen_hashes.update(newly_accepted_hashes)
     save_state(seen_hashes)
-    print(f"Sent {len(new_streams)} new streams and updated state.")
+    print(f"Sent {total_new} fresh streams in {total_parts} code message(s).")
 
 
 if __name__ == "__main__":
