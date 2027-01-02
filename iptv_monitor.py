@@ -53,7 +53,6 @@ TELEGRAM_CHANNELS = [
     "sorenab2",
     "cccamfree56",
     "i_STAR_APK",
-    
 ]
 
 # 2) Մշտական փլեյլիստեր
