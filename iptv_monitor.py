@@ -9,41 +9,16 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import requests
 from bs4 import BeautifulSoup
-
-try:
-    from google import genai
-    from google.genai import types
-except ImportError:
-    genai = None
-    types = None
 
 # --- ՀԻՄՆԱԿԱՆ ԿԱՐԳԱՎՈՐՈՒՄՆԵՐ ---
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-
-GEMINI_MODELS = [
-    "gemini-2.5-flash-lite",
-    "gemini-helium",
-    "gemini-4-hydrogen",
-    "gemini-3.8-flash",
-    "gemini-3.6-flash",
-    "gemini-3.5-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-3.1-flash-lite",
-]
-
-GEMINI_MODEL_TIMEOUTS_MS = {
-    "gemini-helium": 60_000,
-    "gemini-4-hydrogen": 60_000,
-}
-DEFAULT_GEMINI_TIMEOUT_MS = 35_000
 
 STATE_FILE = Path("state.json")
 OPTIONAL_EXISTING_PLAYLIST = Path("my_playlist.m3u")  # Ընտրովի՝ միայն կարդալու համար (չի փոփոխվում)
@@ -53,8 +28,14 @@ SEND_M3U_FILE = False    # True՝ եթե կոդի բլոկից բացի նաև .
 
 HEAD_CHECK_BYTES = 16 * 1024
 MAX_PLAYLIST_BYTES = 10 * 1024 * 1024
+
 MAX_GITHUB_REPOS_PER_QUERY = 5
 MAX_M3U_PER_GITHUB_REPO = 5
+
+MAX_GITLAB_REPOS_PER_QUERY = 5
+MAX_M3U_PER_GITLAB_REPO = 5
+
+MAX_DDG_RESULTS_PER_QUERY = 10
 
 # Չափազանց շատ կրկնօրինակներ չուղարկելու սահմանափակումներ (մեկ ստուգման համար)
 MAX_NEW_PER_CHANNEL_NAME = 2   # Առավելագույնը 2 նոր հղում նույն անունով ալիքի համար
@@ -81,15 +62,20 @@ GITHUB_SEARCH_QUERIES = [
     "iptv playlist m3u8",
 ]
 
-# 4) Համացանցի որոնում Gemini + Google Search-ով
-ENABLE_AI_WEB_SEARCH = True
-AI_WEB_SEARCH_PROMPTS = [
-    (
-        "Find direct public .m3u playlist URLs (such as raw.githubusercontent.com, "
-        "gitlab, pastebin, or open IPTV playlist links) updated recently that contain "
-        "Russian, sports (Setanta, Match TV, Eurosport), Armenian, or Georgian TV channels. "
-        "Return ONLY the direct URLs, one per line, without extra commentary."
-    ),
+# 4) GitLab-ի որոնում (անվճար, առանց բանալիի)
+ENABLE_GITLAB_SEARCH = True
+GITLAB_SEARCH_QUERIES = [
+    "iptv m3u",
+    "iptv playlist",
+]
+
+# 5) DuckDuckGo վեբ-որոնում (անվճար, առանց բանալիի)
+ENABLE_DDG_SEARCH = True
+DDG_SEARCH_QUERIES = [
+    'iptv playlist ".m3u" sport OR russia',
+    'site:raw.githubusercontent.com ".m3u" iptv',
+    'site:gitlab.com ".m3u" iptv',
+    'site:pastebin.com "#EXTM3U" m3u8',
 ]
 
 CYRILLIC_TO_LATIN = str.maketrans({
@@ -213,7 +199,7 @@ IGNORED_DOMAINS = {
     "vk.com", "ok.ru", "instagram.com", "www.instagram.com",
     "facebook.com", "www.facebook.com", "tiktok.com",
     "twitter.com", "x.com", "play.google.com", "apps.apple.com",
-    "donationalerts.com", "boosty.to",
+    "donationalerts.com", "boosty.to", "duckduckgo.com",
 }
 
 IGNORED_EXTENSIONS = (
@@ -295,6 +281,12 @@ def normalize_url(raw_url: str) -> str:
     )
     if m_gh:
         return f"https://raw.githubusercontent.com/{m_gh.group(1)}/{m_gh.group(2)}"
+
+    m_gl = re.match(
+        r"^https?://gitlab\.com/(.+?)/-/blob/(.+)$", url, re.IGNORECASE
+    )
+    if m_gl:
+        return f"https://gitlab.com/{m_gl.group(1)}/-/raw/{m_gl.group(2)}"
 
     m_pb = re.match(
         r"^https?://(?:www\.)?pastebin\.com/([A-Za-z0-9]+)$", url, re.IGNORECASE
@@ -441,81 +433,176 @@ def search_github_m3u_playlists() -> List[str]:
     return unique
 
 
-# --- ԱՂԲՅՈՒՐ 3․ ՀԱՄԱՑԱՆՑԻ ՈՐՈՆՈՒՄ ԱԲ-ՈՎ (GEMINI + GOOGLE SEARCH) ---
-def search_web_with_gemini() -> List[str]:
-    if not ENABLE_AI_WEB_SEARCH or not GEMINI_API_KEY:
-        return []
-    if genai is None or types is None:
-        print("google-genai package is not installed; skipping AI web search.")
+# --- ԱՂԲՅՈՒՐ 3․ GITLAB-Ի ԲԱՑ ՌԵՊՈԶԻՏՈՐԻԱՆԵՐԻ ՈՐՈՆՈՒՄ ---
+def extract_m3u_from_gitlab_project(
+    project_id_or_path: str,
+    path_with_namespace: str,
+    default_branch: str = "main",
+    max_files: int = MAX_M3U_PER_GITLAB_REPO,
+) -> List[str]:
+    encoded_id = quote(str(project_id_or_path), safe="")
+    api_url = f"https://gitlab.com/api/v4/projects/{encoded_id}/repository/tree"
+    found: List[str] = []
+    try:
+        resp = requests.get(
+            api_url,
+            params={"per_page": 100},
+            headers=HEADERS,
+            timeout=15,
+        )
+        if resp.status_code != 200:
+            return []
+        items = resp.json()
+        if not isinstance(items, list):
+            return []
+
+        branch = default_branch or "main"
+        for item in items:
+            if item.get("type") != "blob":
+                continue
+            name = (item.get("name") or "").lower()
+            file_path = item.get("path") or ""
+            if file_path and name.endswith((".m3u", ".m3u8")):
+                raw_url = (
+                    f"https://gitlab.com/{path_with_namespace}/-/raw/"
+                    f"{quote(branch, safe='/')}/{quote(file_path, safe='/')}"
+                )
+                found.append(raw_url)
+                if len(found) >= max_files:
+                    break
+    except Exception as exc:
+        print(f"GitLab project inspect error ({path_with_namespace}): {exc}")
+    return found
+
+
+def expand_gitlab_repo_url_if_needed(url: str) -> List[str]:
+    m = re.match(r"^https?://gitlab\.com/([^/]+/[^/]+)/?$", url.strip(), re.IGNORECASE)
+    if not m:
+        return [url]
+    repo_path = m.group(1)
+    if repo_path.lower().endswith(".git"):
+        repo_path = repo_path[:-4]
+    try:
+        encoded = quote(repo_path, safe="")
+        info_resp = requests.get(
+            f"https://gitlab.com/api/v4/projects/{encoded}",
+            headers=HEADERS,
+            timeout=15,
+        )
+        if info_resp.status_code != 200:
+            return []
+        info = info_resp.json()
+        branch = info.get("default_branch") or "main"
+        return extract_m3u_from_gitlab_project(repo_path, repo_path, branch)
+    except Exception:
         return []
 
-    url_pattern = re.compile(r"https?://[^\s<>\"'\)\]]+", re.IGNORECASE)
+
+def search_gitlab_m3u_playlists() -> List[str]:
+    if not ENABLE_GITLAB_SEARCH:
+        return []
+
+    found_urls: List[str] = []
+    seen_projects: Set[int] = set()
+
+    for query in GITLAB_SEARCH_QUERIES:
+        try:
+            resp = requests.get(
+                "https://gitlab.com/api/v4/projects",
+                params={
+                    "search": query,
+                    "visibility": "public",
+                    "order_by": "last_activity_at",
+                    "sort": "desc",
+                    "per_page": MAX_GITLAB_REPOS_PER_QUERY,
+                },
+                headers=HEADERS,
+                timeout=20,
+            )
+            if resp.status_code != 200:
+                print(f"GitLab search status {resp.status_code} for '{query}'")
+                continue
+
+            projects = resp.json()
+            if not isinstance(projects, list):
+                continue
+
+            for proj in projects:
+                pid = proj.get("id")
+                path_ns = proj.get("path_with_namespace")
+                branch = proj.get("default_branch") or "main"
+                if not pid or not path_ns or pid in seen_projects:
+                    continue
+                seen_projects.add(pid)
+                found_urls.extend(
+                    extract_m3u_from_gitlab_project(str(pid), path_ns, branch)
+                )
+        except Exception as exc:
+            print(f"GitLab search error ('{query}'): {exc}")
+
+    unique = list(dict.fromkeys(found_urls))
+    print(
+        f"GitLab search: found {len(unique)} .m3u URLs across {len(seen_projects)} projects"
+    )
+    return unique
+
+
+# --- ԱՂԲՅՈՒՐ 4․ DUCKDUCKGO ԱՆՎՃԱՐ ՎԵԲ-ՈՐՈՆՈՒՄ ---
+def unwrap_ddg_url(href: str) -> str:
+    if href.startswith("//"):
+        href = "https:" + href
+    parsed = urlparse(href)
+    if "duckduckgo.com" in (parsed.hostname or "").lower() and parsed.path.startswith("/l/"):
+        qs = parse_qs(parsed.query)
+        uddg = qs.get("uddg")
+        if uddg:
+            return unquote(uddg[0])
+    return href
+
+
+def search_web_with_duckduckgo() -> List[str]:
+    if not ENABLE_DDG_SEARCH:
+        return []
+
     raw_candidates: List[str] = []
 
-    for prompt in AI_WEB_SEARCH_PROMPTS:
-        succeeded = False
-
-        for model_name in GEMINI_MODELS:
-            timeout_ms = GEMINI_MODEL_TIMEOUTS_MS.get(
-                model_name, DEFAULT_GEMINI_TIMEOUT_MS
+    for idx, query in enumerate(DDG_SEARCH_QUERIES):
+        try:
+            resp = requests.post(
+                "https://html.duckduckgo.com/html/",
+                data={"q": query, "kl": "wt-wt"},
+                headers={
+                    "User-Agent": HEADERS["User-Agent"],
+                    "Referer": "https://html.duckduckgo.com/",
+                },
+                timeout=20,
             )
-            try:
-                client = genai.Client(
-                    api_key=GEMINI_API_KEY,
-                    http_options=types.HttpOptions(timeout=timeout_ms),
-                )
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        tools=[types.Tool(google_search=types.GoogleSearch())],
-                        temperature=0.1,
-                    ),
-                )
+            if resp.status_code != 200:
+                print(f"DuckDuckGo status {resp.status_code} for '{query}'")
+                continue
 
-                found_this_call: List[str] = []
-                if response.text:
-                    found_this_call.extend(url_pattern.findall(response.text))
-
-                candidates = getattr(response, "candidates", None) or []
-                for cand in candidates:
-                    gm = getattr(cand, "grounding_metadata", None)
-                    chunks = getattr(gm, "grounding_chunks", None) or []
-                    for ch in chunks:
-                        web = getattr(ch, "web", None)
-                        uri = getattr(web, "uri", None)
-                        if uri:
-                            found_this_call.append(uri)
-
-                if found_this_call:
-                    print(
-                        f"Gemini web search succeeded with '{model_name}': "
-                        f"{len(found_this_call)} raw URL(s)"
-                    )
-                    raw_candidates.extend(found_this_call)
-                    succeeded = True
+            soup = BeautifulSoup(resp.text, "html.parser")
+            links = soup.select("a.result__a")
+            count = 0
+            for a in links:
+                href = a.get("href")
+                if not href:
+                    continue
+                target = normalize_url(unwrap_ddg_url(href))
+                if should_skip_url(target):
+                    continue
+                raw_candidates.append(target)
+                count += 1
+                if count >= MAX_DDG_RESULTS_PER_QUERY:
                     break
+        except Exception as exc:
+            print(f"DuckDuckGo search error ('{query}'): {exc}")
 
-                print(
-                    f"Gemini model '{model_name}' returned 0 URLs; trying next model..."
-                )
-            except Exception as exc:
-                print(
-                    f"Gemini model '{model_name}' failed ({exc}); trying next model..."
-                )
+        if idx < len(DDG_SEARCH_QUERIES) - 1:
+            time.sleep(1.5)
 
-        if not succeeded:
-            print("All Gemini fallback models failed or returned 0 URLs for prompt.")
-
-    expanded: List[str] = []
-    for u in dict.fromkeys(raw_candidates):
-        norm = normalize_url(u)
-        if should_skip_url(norm):
-            continue
-        expanded.extend(expand_github_repo_url_if_needed(norm))
-
-    unique = list(dict.fromkeys(expanded))
-    print(f"Gemini web search: found {len(unique)} candidate URLs")
+    unique = list(dict.fromkeys(raw_candidates))
+    print(f"DuckDuckGo web search: found {len(unique)} candidate URLs")
     return unique
 
 
@@ -726,12 +813,16 @@ def main() -> None:
 
     tg_urls = fetch_urls_from_all_telegram_channels(TELEGRAM_CHANNELS)
     gh_urls = search_github_m3u_playlists()
-    ai_urls = search_web_with_gemini()
+    gl_urls = search_gitlab_m3u_playlists()
+    ddg_urls = search_web_with_duckduckgo()
 
-    raw_all = list(dict.fromkeys(tg_urls + EXTRA_PLAYLIST_URLS + gh_urls + ai_urls))
+    raw_all = list(
+        dict.fromkeys(tg_urls + EXTRA_PLAYLIST_URLS + gh_urls + gl_urls + ddg_urls)
+    )
     all_urls: List[str] = []
     for u in raw_all:
-        all_urls.extend(expand_github_repo_url_if_needed(u))
+        for u_gh in expand_github_repo_url_if_needed(u):
+            all_urls.extend(expand_gitlab_repo_url_if_needed(u_gh))
     all_urls = list(dict.fromkeys(all_urls))
     print(f"Total unique candidate URLs to check: {len(all_urls)}")
 
